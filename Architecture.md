@@ -1,7 +1,5 @@
 
 
-[TOC]
-
 # Projects
 ## Dependencies
 ![Project Class Dependencies](./images/dependencies.png)
@@ -200,5 +198,53 @@ public async Task<IActionResult> GetById([FromRoute]GetClassificationByIdQuery q
     var results =
         await _queryProvider.ProcessAsync(query);
     return Ok(results);
+}
+```
+
+## Web
+The web project that runs an ASP.NET Core Web application used solely for the front-end presentation. It doesn't have dependencies on the other projects since all communication should be done over the API.
+
+Project is setup to use Razor Pages (https://docs.microsoft.com/en-us/aspnet/core/razor-pages/?view=aspnetcore-3.1&tabs=visual-studio). 
+
+Calls to the API can be done directly in a Razor Page action or by using a data service class. A data service class is a simple class to handle the API calls and can be useful to reduce complexity in the razor pages. Here's an example of a database service class and how it would be called in a Razor Page.
+
+ClassificationService.cs
+```c#
+public class ClassificationService : IDataService
+{
+    private readonly IHttpClientFactory _clientFactory;
+
+    public ClassificationService(IHttpClientFactory clientFactory)
+    {
+        _clientFactory = clientFactory;
+    }
+
+    public async Task<Classification[]> GetClassifications()
+    {
+        using var httpClient = _clientFactory.CreateClient("api");
+        return await httpClient.GetJsonAsync<Classification[]>("/api/classification");
+    }
+}
+```
+
+Index.cshtml.cs
+```c#
+public class IndexModel : PageModel
+{
+    private readonly ILogger<IndexModel> _logger;
+    private readonly ClassificationService _classificationService;
+    
+    public Classification[] Classifications;
+
+    public IndexModel(ILogger<IndexModel> logger, ClassificationService classificationService)
+    {
+        _logger = logger;
+        _classificationService = classificationService;
+    }
+
+    public async Task OnGet()
+    {
+        Classifications = await _classificationService.GetClassifications();
+    }
 }
 ```
