@@ -143,7 +143,62 @@ public class GetAllClassificationsQueryHandler : IQueryHandler<List<Classificati
 Contains the API Controllers and startup configuration. 
 
 API Controllers are used to expose the api endpoints. 
-- configuration is done through attributes
-- 
+- configuration is done with attributes
+- Routing is controlled by attributes on the controller AND the action
+- Actions should be as simple as possible. They're only responsible for authorizing access, executing queries/commands, and returning results. 
 
+To help execute a query or command you can ask for these objects are available with the dependency injector: ICommandSender and IQueryProcessor. Here's an example controller setup:
+```c#
+[ApiController, AllowAnonymous, Route("api/classification")]
+public class ClassificationController : Controller
+{
+    private readonly ICommandSender _commandSender;
+    private readonly IQueryProcessor _queryProvider;
 
+    public ClassificationController(IQueryProcessor queryProvider, ICommandSender commandSender)
+    {
+        _queryProvider = queryProvider;
+        _commandSender = commandSender;
+    }
+```
+
+*ICommandSender* is used to validate and execute a command. It will:
+- validate the command
+- if validation fails, it will send back error messages and a HTTP400 bad request
+- if validation succeeds, it will execute the command handler and send back a HTTP200
+
+Here's an example api action executing a command:
+```c#
+[HttpPost, Route("")]
+[ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
+public async Task<IActionResult> Add([FromBody]AddClassificationCommand command)
+{
+    return await _commandSender.ValidateAndSendAsync(command, ModelState);
+}
+```
+
+*IQueryProcessor* is used to execute a query. There's two ways you can execute a query - with arguments or without. Here's examples of both
+
+No arguments:
+```c#
+[HttpGet, Route("")]
+[ProducesResponseType(typeof(List<ClassificationDto>), StatusCodes.Status200OK)]
+public async Task<IActionResult> Get()
+{
+    var results =
+        await _queryProvider.ProcessAsync<GetAllClassificationsQueryHandler, List<ClassificationDto>>();
+        return Ok(results);
+}
+```
+
+With arguments:
+```c#
+[HttpGet, Route("{Id}")]
+[ProducesResponseType(typeof(ClassificationDto), StatusCodes.Status200OK)]
+public async Task<IActionResult> GetById([FromRoute]GetClassificationByIdQuery query)
+{
+    var results =
+        await _queryProvider.ProcessAsync(query);
+    return Ok(results);
+}
+```
