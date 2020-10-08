@@ -202,7 +202,7 @@ public async Task<IActionResult> GetById([FromRoute]GetClassificationByIdQuery q
 ```
 
 ## Web
-The web project that runs an ASP.NET Core Web application used solely for the front-end presentation. It doesn't have dependencies on the other projects since all communication should be done over the API.
+The web project that runs an ASP.NET Core Web application used solely for the front-end presentation. It doesn't have dependencies on the other projects since all communication should be done with the API.
 
 Project is setup to use Razor Pages (https://docs.microsoft.com/en-us/aspnet/core/razor-pages/?view=aspnetcore-3.1&tabs=visual-studio). 
 
