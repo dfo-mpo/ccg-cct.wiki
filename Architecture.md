@@ -4,7 +4,7 @@
 
 # Projects
 ## Dependencies
-![Project Class Dependencies](/images/dependencies.png)
+![Project Class Dependencies](./images/dependencies.png)
 
 ## Overview
 ### Core
